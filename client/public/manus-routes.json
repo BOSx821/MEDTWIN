@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"لوحة المتابعة"},{"path":"/patients/:id","title":"ملف المريض"},{"path":"/simulation","title":"محاكاة 48 ساعة"},{"path":"/learning","title":"وضع التعلم"},{"path":"/assistant","title":"المساعد التوعوي"}]}

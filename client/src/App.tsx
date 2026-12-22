@@ -20,6 +20,10 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/patients/:id"} component={Home} />
+      <Route path={"/simulation"} component={Home} />
+      <Route path={"/learning"} component={Home} />
+      <Route path={"/assistant"} component={Home} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
