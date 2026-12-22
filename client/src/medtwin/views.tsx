@@ -13,10 +13,11 @@ import { classifySignal, formatSigned, metricStats, patientIsolationScore, robus
 import { displayDate, displayTime, getPatient, getPatients, latestReading, METRICS } from "./data";
 import type { ContextEvent, ContextTag, MetricKey, SyntheticPatient } from "./data";
 import type { AlertActionRecord } from "./demoState";
+import { localeFor } from "./i18n";
 
 export type Navigate = (path: string) => void;
 
-const dateTime = (value: string) => new Intl.DateTimeFormat("ar-TN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+const dateTime = (value: string) => new Intl.DateTimeFormat(localeFor(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 const heartIcon = <HeartPulse size={19} aria-hidden="true" />;
 const demoLabel = <span className="demo-pill"><span className="demo-dot" /> بيانات تجريبية</span>;
 
@@ -45,7 +46,7 @@ export function getPatientAlert(patient: SyntheticPatient) {
 }
 
 function displayNumber(value: number, digits = 0) {
-  return new Intl.NumberFormat("ar-TN", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value);
+  return new Intl.NumberFormat(localeFor(), { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value);
 }
 
 function PageHeading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: React.ReactNode }) {
@@ -122,7 +123,7 @@ export function OverviewView({ navigate, actions }: { navigate: Navigate; action
 
       <section className="panel trend-panel">
         <div className="panel-heading"><div><h2>مسار النبض — أحمد بن سالم</h2><p>القياس مقارنة بخط أساسه الشخصي</p></div><button className="icon-button" aria-label="افتح ملف أحمد" onClick={() => navigate(`/patients/${trend.id}`)}><ChevronLeft size={18} /></button></div>
-        <div className="chart-legend"><span><i className="legend-dot legend-blue" /> نبض الراحة</span><span><i className="legend-line" /> المرجع ٧٠</span></div>
+        <div className="chart-legend"><span><i className="legend-dot legend-blue" /> نبض الراحة</span><span><i className="legend-line" /> المرجع {displayNumber(70)}</span></div>
         <div className="chart-wrap" dir="ltr"><ResponsiveContainer width="100%" height="100%"><LineChart data={chart} margin={{ top: 12, right: 10, left: -18, bottom: 0 }}>
           <CartesianGrid stroke="#e9eff3" strokeDasharray="4 5" vertical={false} />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "#738397", fontSize: 11 }} />
@@ -131,7 +132,7 @@ export function OverviewView({ navigate, actions }: { navigate: Navigate; action
           <ReferenceLine y={70} stroke="#0f9a7a" strokeDasharray="5 5" />
           <Line type="monotone" dataKey="value" stroke="#1475a5" strokeWidth={2.6} dot={{ r: 3, fill: "#1475a5", strokeWidth: 2, stroke: "white" }} activeDot={{ r: 5 }} />
         </LineChart></ResponsiveContainer></div>
-        <div className="trend-note"><span className="trend-icon"><TrendingUp size={17} /></span><p><strong>اتجاه صاعد لثلاث قراءات.</strong> آخر قياس ٧٨ مقابل مرجع شخصي ٧٠. تُعرض الإشارة للمراجعة، ولا تعني تشخيصاً.</p></div>
+        <div className="trend-note"><span className="trend-icon"><TrendingUp size={17} /></span><p><strong>اتجاه صاعد لثلاث قراءات.</strong> آخر قياس {displayNumber(78)} مقابل مرجع شخصي {displayNumber(70)}. تُعرض الإشارة للمراجعة، ولا تعني تشخيصاً.</p></div>
       </section>
     </div>
 
@@ -273,7 +274,7 @@ export function PatientDetailView({ patientId, navigate, contexts, actions, onAd
 
     <div className="print-sheet">
       <div className="print-brand"><strong>MEDTWIN</strong><span>ملخص متابعة تجريبي</span></div>
-      <h1>ملخص متابعة المريض: {patient.name}</h1><p>{patient.age} سنة · {patient.sex} · أُعدّ في {new Intl.DateTimeFormat("ar-TN", { dateStyle: "full", timeStyle: "short" }).format(new Date())}</p>
+      <h1>ملخص متابعة المريض: {patient.name}</h1><p>{patient.age} سنة · {patient.sex} · أُعدّ في {new Intl.DateTimeFormat(localeFor(), { dateStyle: "full", timeStyle: "short" }).format(new Date())}</p>
       <div className="print-warning">بيانات اصطناعية لغرض العرض التعليمي. هذا الملخص لا يقدم تشخيصاً أو خطة علاج.</div>
       <h2>المؤشرات والمرجع الشخصي</h2><table><thead><tr><th>المؤشر</th><th>آخر قياس</th><th>المرجع الشخصي</th><th>التغير</th></tr></thead><tbody>{(["heartRate", "sleepHours", "temperature", "systolic"] as MetricKey[]).map((metric) => <tr key={metric}><td>{METRICS[metric].label}</td><td>{displayNumber(latestReading(patient).values[metric], metric === "sleepHours" || metric === "temperature" ? 1 : 0)} {METRICS[metric].unit}</td><td>{displayNumber(patient.baseline[metric], metric === "sleepHours" || metric === "temperature" ? 1 : 0)} {METRICS[metric].unit}</td><td>{formatSigned(metricZ(patient, metric))}</td></tr>)}</tbody></table>
       <h2>تفسير الإشارة</h2>{alert ? <p>نبض الراحة {displayNumber(alert.value)} مقابل وسيط شخصي {displayNumber(alert.baseline)}، Robust Z-Score {formatSigned(alert.z)}، MAD {displayNumber(alert.mad, 2)}. درجة جودة البيانات {scoreDataConfidence(patient).score}٪ ({scoreDataConfidence(patient).label}). {scoreDataConfidence(patient).note}.</p> : <p>لا توجد إشارة مفتوحة في بيانات هذا السيناريو.</p>}
@@ -297,7 +298,7 @@ export function SimulationView() {
     return () => window.clearInterval(timer);
   }, [playing]);
   const values = scenario === "steady" ? [70, 71, 69, 70, 72, 70, 69, 71] : scenario === "severe" ? [70, 72, 75, 79, 82, 84, 87, 89] : [70, 71, 72, 74, 75, 77, 78, 78];
-  const data = values.map((value, index) => ({ hour: `${index * 6}س`, value, sleep: scenario === "steady" ? 7.2 : Math.max(4.8, 7.2 - index * 0.3) }));
+  const data = values.map((value, index) => ({ hour: `${index * 6} ${localeFor() === "ar-TN" ? "س" : "h"}`, value, sleep: scenario === "steady" ? 7.2 : Math.max(4.8, 7.2 - index * 0.3) }));
   const current = values[Math.min(step, values.length - 1)];
   const z = robustZScore(current, { median: 70, mad: 1.9 });
   const severe = scenario === "severe" && step >= 4;
@@ -324,25 +325,25 @@ export function LearningView() {
   const options = ["اعتبار قراءة واحدة تشخيصاً مؤكداً", "مقارنة التغير بخط أساس المريض، ثم مراجعة جودة البيانات والسياق", "تجاهل التغير لأن الرقم قد يكون ضمن نطاق شخص آخر"];
   return <div className="page-content">
     <PageHeading eyebrow="تعلم ووعي" title="اقرأ الإشارة قبل القرار" description="سيناريو قصير يوضح لماذا يهم المرجع الشخصي وجودة البيانات والسياق." action={demoLabel} />
-    <div className="learning-grid"><section className="panel lesson-card"><div className="lesson-icon"><BookOpen size={23} /></div><div className="eyebrow">سيناريو ١ · أحمد</div><h2>ماذا تغيّر؟</h2><p>نبض الراحة المعتاد في هذا الملف ٧٠ نبضة/دقيقة. ظهرت قراءة ٧٨ لعدة أيام، وتراجعت جودة النوم. توجد قياسات ليلية مفقودة.</p><div className="lesson-metrics"><span><strong>٧٨</strong><small>القراءة الحالية</small></span><span><strong>٧٠</strong><small>المرجع الشخصي</small></span><span><strong>متوسطة</strong><small>ثقة البيانات</small></span></div><div className="lesson-question"><strong>ما الخطوة الأقرب لقراءة مسؤولة؟</strong><div className="answer-list">{options.map((option, index) => <button key={option} className={`answer-option ${answer === index ? index === 1 ? "answer-correct" : "answer-wrong" : ""}`} onClick={() => setAnswer(index)}><span>{String.fromCharCode(65 + index)}</span>{option}{answer === index && (index === 1 ? <CheckCircle2 size={18} /> : <X size={18} />)}</button>)}</div>{answer !== null && <div className={`answer-feedback ${answer === 1 ? "feedback-good" : "feedback-bad"}`}>{answer === 1 ? "صحيح. راجع الاتجاه وجودة القياسات والسياق. التنبيه دعم للمراجعة ولا يحدد تشخيصاً." : "حاول مجدداً: قارن بالمرجع الفردي وافحص التغطية والسياق قبل تفسير الإشارة."}</div>}</div></section>
+    <div className="learning-grid"><section className="panel lesson-card"><div className="lesson-icon"><BookOpen size={23} /></div><div className="eyebrow">سيناريو ١ · أحمد</div><h2>ماذا تغيّر؟</h2><p>نبض الراحة المعتاد في هذا الملف {displayNumber(70)} نبضة/دقيقة. ظهرت قراءة ٧٨ لعدة أيام، وتراجعت جودة النوم. توجد قياسات ليلية مفقودة.</p><div className="lesson-metrics"><span><strong>٧٨</strong><small>القراءة الحالية</small></span><span><strong>٧٠</strong><small>المرجع الشخصي</small></span><span><strong>متوسطة</strong><small>ثقة البيانات</small></span></div><div className="lesson-question"><strong>ما الخطوة الأقرب لقراءة مسؤولة؟</strong><div className="answer-list">{options.map((option, index) => <button key={option} className={`answer-option ${answer === index ? index === 1 ? "answer-correct" : "answer-wrong" : ""}`} onClick={() => setAnswer(index)}><span>{String.fromCharCode(65 + index)}</span>{option}{answer === index && (index === 1 ? <CheckCircle2 size={18} /> : <X size={18} />)}</button>)}</div>{answer !== null && <div className={`answer-feedback ${answer === 1 ? "feedback-good" : "feedback-bad"}`}>{answer === 1 ? "صحيح. راجع الاتجاه وجودة القياسات والسياق. التنبيه دعم للمراجعة ولا يحدد تشخيصاً." : "حاول مجدداً: قارن بالمرجع الفردي وافحص التغطية والسياق قبل تفسير الإشارة."}</div>}</div></section>
     <aside className="panel learning-side"><div className="panel-heading"><div><h2>مبادئ القراءة</h2><p>ما الذي يجب أن يظهر للطبيب؟</p></div><Stethoscope size={19} className="muted-icon" /></div><div className="principle-list"><div><span>١</span><p><strong>المسار قبل العتبة</strong><small>التغير المتكرر قد يكون أهم من قيمة منفردة.</small></p></div><div><span>٢</span><p><strong>جودة البيانات منفصلة</strong><small>نقص القياسات يخفض الثقة في الإشارة، لا يخفيها.</small></p></div><div><span>٣</span><p><strong>السياق يُراجع ولا يُفترض</strong><small>وسم الرياضة أو النوم لا يلغي التنبيه آلياً.</small></p></div><div><span>٤</span><p><strong>دعم قرار لا تشخيص</strong><small>الطبيب يراجع السجل والسياق ويحدد الخطوة.</small></p></div></div><button className="secondary-button full-button" onClick={() => setAnswer(null)}><RotateCcw size={16} /> إعادة الاختبار</button></aside></div>
   </div>;
 }
 
-const urgentTerms = ["ألم في الصدر", "وجيعة في الصدر", "وجيعة صدر", "ضيق التنفس", "صعوبة التنفس", "ما نجمش نتنفس", "فقدان الوعي", "إغماء", "نزيف شديد", "ضعف مفاجئ", "douleur poitrine", "essoufflement", "perte de connaissance"];
+const urgentTerms = ["ألم في الصدر", "وجيعة في الصدر", "وجيعة صدر", "ضيق التنفس", "صعوبة التنفس", "ما نجمش نتنفس", "فقدان الوعي", "إغماء", "نزيف شديد", "ضعف مفاجئ", "douleur poitrine", "douleur thoracique", "essoufflement", "perte de connaissance", "chest pain", "shortness of breath", "difficulty breathing", "unconscious", "fainting", "severe bleeding", "sudden weakness"];
 function isUrgentMessage(text: string) { const normalized = text.toLowerCase(); return urgentTerms.some((term) => normalized.includes(term)); }
 function localAssistantReply(text: string, patient: SyntheticPatient): { text: string; urgent: boolean } {
   if (isUrgentMessage(text)) return { text: "هاذي إشارة طبية عاجلة، اتصل بطبيبك أو بالإسعاف أو بخدمات الطوارئ المحلية الآن. لن أواصل الشرح العام في هذه الحالة.", urgent: true };
   const alert = getPatientAlert(patient);
   if (alert?.severe) return { text: "هاذي إشارة طبية عاجلة، اتصل بطبيبك أو بالإسعاف أو بخدمات الطوارئ المحلية. لا تعتمد على المحادثة لتقييم الحالة.", urgent: true };
   const lower = text.toLowerCase();
-  if (lower.includes("خط الأساس") || lower.includes("لماذا") || lower.includes("النبض") || lower.includes("تغير")) {
+  if (["خط الأساس", "لماذا", "النبض", "تغير", "baseline", "why", "heart rate", "change", "référence", "pourquoi", "pouls", "changement"].some((term) => lower.includes(term))) {
     return { text: `في هذا السيناريو، آخر نبض راحة هو ${displayNumber(latestReading(patient).values.heartRate)} مقابل وسيط شخصي ${displayNumber(patient.baseline.heartRate)}. درجة Robust Z-Score هي ${formatSigned(alert?.z ?? metricZ(patient, "heartRate"))}. جودة البيانات ${scoreDataConfidence(patient).label}؛ ${scoreDataConfidence(patient).note}. هذه إشارة للمراجعة وليست تشخيصاً.`, urgent: false };
   }
-  if (lower.includes("قلق") || lower.includes("تشخيص") || lower.includes("مرض") || lower.includes("دواء")) {
+  if (["قلق", "تشخيص", "مرض", "دواء", "diagnosis", "medicine", "medication", "disease", "diagnostic", "médicament", "maladie"].some((term) => lower.includes(term))) {
     return { text: "لا يستطيع MEDTWIN تشخيص مرض أو اقتراح تعديل دواء. يمكنه عرض التغير عن المرجع والسياق المسجل ليساعد على تحضير النقاش مع الطبيب. عند وجود عرض حرج، اتصل بخدمات الطوارئ المحلية.", urgent: false };
   }
-  if (lower.includes("بيانات") || lower.includes("ثقة") || lower.includes("ليل")) {
+  if (["بيانات", "ثقة", "ليل", "data", "confidence", "night", "données", "fiabilité", "nuit"].some((term) => lower.includes(term))) {
     return { text: `ثقة البيانات في هذا الملف ${scoreDataConfidence(patient).label} (${scoreDataConfidence(patient).score}٪). السبب: ${scoreDataConfidence(patient).note}. غياب القياسات لا يعني أن الحالة مستقرة؛ يلزم مراجعة التغطية قبل تفسير المسار.`, urgent: false };
   }
   return { text: `أستطيع شرح خط الأساس أو جودة البيانات أو سبب التنبيه في ملف ${patient.name}. جرّب أحد الأسئلة المقترحة. هذا مساعد توعوي تجريبي، وليس بديلاً عن الطبيب.`, urgent: false };
@@ -357,7 +358,7 @@ export function AssistantView({ patientId }: { patientId: string }) {
   function send(text = input) {
     const value = text.trim();
     if (!value) return;
-    const reply = value.includes("ملخصاً للطبيب")
+    const reply = ["ملخصاً للطبيب", "préparer un résumé", "prepare a clinician summary"].some((term) => value.toLowerCase().includes(term))
       ? { text: `ملخص ${patient.name}: آخر نبض ${displayNumber(latestReading(patient).values.heartRate)} مقابل المرجع ${displayNumber(patient.baseline.heartRate)}. جودة البيانات ${scoreDataConfidence(patient).label}. راجع الخط الزمني والسياق قبل الاستنتاج.`, urgent: false }
       : localAssistantReply(value, patient);
     setMessages((current) => [...current, { role: "user", content: value }, { role: "assistant", content: reply.text, urgent: reply.urgent }]);

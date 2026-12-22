@@ -173,10 +173,15 @@ export function latestReading(patient: SyntheticPatient): Reading {
   return patient.readings[patient.readings.length - 1];
 }
 
+function dateLocale(): string {
+  const selected = typeof window === "undefined" ? "ar" : window.localStorage.getItem("medtwin-language");
+  return selected === "fr" ? "fr-FR" : selected === "en" ? "en-US" : "ar-TN";
+}
+
 export function displayDate(value: string, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }): string {
-  return new Intl.DateTimeFormat("ar-TN", options).format(new Date(value));
+  return new Intl.DateTimeFormat(dateLocale(), options).format(new Date(value));
 }
 
 export function displayTime(value: string): string {
-  return new Intl.DateTimeFormat("ar-TN", { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat(dateLocale(), { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 }
